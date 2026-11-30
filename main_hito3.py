@@ -8,6 +8,7 @@ los resultados en formatos PDF y PNG.
 """
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 from Red_simulada import generar_red
 
@@ -25,7 +26,8 @@ POTENCIA_BASE_MVA = 1000.0
 
 CANTIDAD_LINEAS_GRAFICO = 20
 
-
+CARPETA_RESULTADOS = Path("resultados_main")
+CARPETA_RESULTADOS.mkdir(parents=True, exist_ok=True)
 # ============================================================
 # FUNCIONES AUXILIARES PARA LOS GRÁFICOS
 # ============================================================
@@ -55,16 +57,16 @@ def guardar_grafico(figura, nombre_archivo, caption):
     figura.tight_layout(rect=[0, 0.07, 1, 1])
 
     figura.savefig(
-        f"{nombre_archivo}.pdf",
+        CARPETA_RESULTADOS / f"{nombre_archivo}.pdf",
         bbox_inches="tight"
     )
 
     figura.savefig(
-        f"{nombre_archivo}.png",
+        CARPETA_RESULTADOS / f"{nombre_archivo}.png",
         dpi=300,
         bbox_inches="tight"
     )
-
+    
 # ============================================================
 # 1. DESPACHO ECONÓMICO Y ORDEN DE MÉRITO
 # ============================================================
