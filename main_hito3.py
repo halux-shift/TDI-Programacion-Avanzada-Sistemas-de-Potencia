@@ -32,7 +32,7 @@ CARPETA_RESULTADOS.mkdir(parents=True, exist_ok=True)
 # FUNCIONES AUXILIARES PARA LOS GRÁFICOS
 # ============================================================
 
-def guardar_grafico(figura, nombre_archivo, caption):
+def guardar_grafico(figura, nombre_archivo):
     """
     Guarda un gráfico en formatos PDF y PNG.
 
@@ -43,12 +43,10 @@ def guardar_grafico(figura, nombre_archivo, caption):
         figura: Figura de Matplotlib que se desea guardar.
         nombre_archivo: Nombre base de los archivos de salida,
             sin extensión.
-        caption: Descripción que se incorpora bajo el gráfico.
     """
     figura.text(
         0.5,
         0.015,
-        caption,
         ha="center",
         va="bottom",
         fontsize=9
@@ -66,7 +64,42 @@ def guardar_grafico(figura, nombre_archivo, caption):
         dpi=300,
         bbox_inches="tight"
     )
-    
+
+def esperar_tecla(mensaje="Presiona cualquier tecla para generar los gráficos..."):
+    """
+    Pausa la ejecución hasta que el usuario presione una tecla.
+
+    Usa msvcrt en Windows y termios/tty en Mac y Linux.
+    Si la entrada no es un terminal interactivo (por ejemplo,
+    al redirigir la salida), no se detiene.
+    """
+    import sys
+
+    print(f"\n{mensaje}", end="", flush=True)
+
+    try:
+        import msvcrt
+        msvcrt.getch()
+    except ImportError:
+        if not sys.stdin.isatty():
+            return
+
+        import termios
+        import tty
+
+        descriptor = sys.stdin.fileno()
+        configuracion_original = termios.tcgetattr(descriptor)
+
+        try:
+            tty.setraw(descriptor)
+            sys.stdin.read(1)
+        finally:
+            termios.tcsetattr(
+                descriptor, termios.TCSADRAIN, configuracion_original
+            )
+
+    print()
+
 # ============================================================
 # 1. DESPACHO ECONÓMICO Y ORDEN DE MÉRITO
 # ============================================================
@@ -159,8 +192,6 @@ def graficar_despacho(topologia, despacho):
     guardar_grafico(
         figura,
         "01_despacho_orden_merito",
-        "Figura 1. Despacho económico de los generadores "
-        "ordenados según su costo operativo."
     )
 
     plt.show()
@@ -214,8 +245,6 @@ def graficar_balance(topologia, despacho):
     guardar_grafico(
         figura,
         "02_balance_generacion_demanda",
-        "Figura 2. Comparación entre la potencia total generada "
-        "y la demanda total del sistema."
     )
 
     plt.show()
@@ -267,8 +296,6 @@ def graficar_perfil_voltaje(ids_nodos, voltajes):
     guardar_grafico(
         figura,
         "03_perfil_voltaje_nodal",
-        "Figura 3. Perfil de magnitud de voltaje de los nodos "
-        "de la red."
     )
 
     plt.show()
@@ -326,8 +353,6 @@ def graficar_flujos(flujos):
     guardar_grafico(
         figura,
         "04_flujo_potencia_lineas",
-        f"Figura 4. Flujos estimados de potencia activa "
-        f"en las {len(seleccion)} líneas con mayor flujo absoluto."
     )
 
     plt.show()
@@ -390,8 +415,6 @@ def graficar_utilizacion(flujos):
     guardar_grafico(
         figura,
         "05_utilizacion_lineas",
-        f"Figura 5. Porcentaje de utilización de las "
-        f"{len(seleccion)} líneas más exigidas de la red."
     )
 
     plt.show()
@@ -412,7 +435,7 @@ def main():
     y gráficos.
     """
     print("=" * 65)
-    print("SIMULACIÓN DE SISTEMA DE POTENCIA - HITO 3")
+    print("SIMULACIÓN DE SISTEMA DE POTENCIA")
     print("=" * 65)
 
     print("Parámetros sintéticos y reproducibles.")
@@ -525,6 +548,39 @@ def main():
     )
 
     print(f"Balance generación-demanda: {balance:.2f} MW")
+
+    # Imprime el generador marginal (último despachado en el orden de
+    # mérito) y la carga con mayor demanda 
+
+    despachados = despacho["generadores_despachados"]
+    ultimo = max(
+        despachados, 
+        key=lambda d: sistema.obtener_generador(
+            d["generador_id"]).get_costo_operativo()
+    )
+        
+    gen = sistema.obtener_generador(ultimo["generador_id"])
+    
+    print("\n--- Generador marginal ---")
+    print(f"ID: {gen.get_id()} ({gen.nombre})")
+    print(f"Nodo: {gen.get_nodo()}")
+    print(f"Costo operativo: ${gen.get_costo_operativo():.2f}/MWh")
+    print(f"Despachado: {ultimo['potencia_despachada']:.2f} MW "
+        f"de {gen.get_potencia_max():.2f} MW")
+    
+    n_cargas = topologia["cantidad_cargas"]
+    mayor = max(
+        (sistema.obtener_carga(f"C{k}") for k in range(n_cargas)),
+        key=lambda c: c.get_demanda()
+    )
+    
+    print("\n--- Carga de mayor demanda ---")
+    print(f"ID: {mayor.get_id()} | Nodo: {mayor.get_nodo()}")
+    print(
+        f"Tipo: {mayor.tipo_carga} | Demanda: {mayor.get_demanda():.2f} MW"
+    )
+    
+    esperar_tecla()
 
     print("\nGenerando gráficos...")
 
