@@ -25,7 +25,7 @@ class SistemaPotencia:
         self.__lineas = {}  # Almacena líneas de transmisión
         self.__nodos = set()  # Almacena nodos
 
-        self.__demanda_total = 0  # Almacena la demanda total
+        self.__demanda_total = 0.0  # Almacena la demanda total
 
         # Almacena los generadores ordenados
         self.__generadores_ordenados = None
@@ -118,7 +118,7 @@ class SistemaPotencia:
         self.__nodos.add(linea.get_nodo_origen())
         self.__nodos.add(linea.get_nodo_destino())
 
-    def __ordenar_generadores(self) -> list:
+    def ordenar_generadores(self) -> list:
         """
         Ordena los generadores por costo operativo, de menor a mayor.
 
@@ -173,7 +173,7 @@ class SistemaPotencia:
 
         # Paso 1: Ordenar los generadores por costo operativo de menor
         # a mayor (usa caché) [O(nlogn) ó O(1)]
-        lista_generadores = self.__ordenar_generadores()
+        lista_generadores = self.ordenar_generadores()
 
         # Paso 2: Despacho económico [O(n)]
         potencia_despachada = 0.0
@@ -247,12 +247,13 @@ class SistemaPotencia:
         Returns:
             Generador: El generador con ese id.
         """
-        if id_generador not in self.__generadores:
+        try:
+            return self.__generadores[id_generador]
+        except KeyError:
             raise KeyError(
                 f"No existe un generador con id '{id_generador}'"
-            )
-
-        return self.__generadores.get(id_generador)
+            ) from None
+        
 
     def obtener_carga(self, id_carga: str) -> Carga:
         """
@@ -266,12 +267,13 @@ class SistemaPotencia:
         Returns:
             Carga: La carga con ese id.
         """
-        if id_carga not in self.__cargas:
+        try:
+            return self.__cargas.get(id_carga)
+
+        except KeyError:
             raise KeyError(
                 f"No existe una carga con el id '{id_carga}'"
-            )
-
-        return self.__cargas.get(id_carga)
+            ) from None
 
     def obtener_topologia(self) -> dict:
         """
