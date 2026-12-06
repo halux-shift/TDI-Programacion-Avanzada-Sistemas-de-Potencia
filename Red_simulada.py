@@ -56,6 +56,8 @@ def generar_red(cantidad_nodos: int, semilla: int = 0,
         rng.random(cantidad_nodos - 1) * np.arange(1, cantidad_nodos)
     ).astype(int) + 1
 
+    # Se agregan N//2 líneas adicionales entre pares de nodos distintos
+    # elegidos al azar
     n_extra = cantidad_nodos // 2
     origenes_extra = rng.integers(1, cantidad_nodos + 1, n_extra)
     # El desplazamiento entre 1 y n-1 asegura origen != destino
