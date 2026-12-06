@@ -32,7 +32,7 @@ CARPETA_RESULTADOS.mkdir(parents=True, exist_ok=True)
 # FUNCIONES AUXILIARES PARA LOS GRÁFICOS
 # ============================================================
 
-def guardar_grafico(figura, nombre_archivo):
+def guardar_grafico(figura, nombre_archivo, caption):
     """
     Guarda un gráfico en formatos PDF y PNG.
 
@@ -43,10 +43,12 @@ def guardar_grafico(figura, nombre_archivo):
         figura: Figura de Matplotlib que se desea guardar.
         nombre_archivo: Nombre base de los archivos de salida,
             sin extensión.
+        caption: Descripción que se incorpora bajo el gráfico.
     """
     figura.text(
         0.5,
         0.015,
+        caption,
         ha="center",
         va="bottom",
         fontsize=9
@@ -192,6 +194,8 @@ def graficar_despacho(topologia, despacho):
     guardar_grafico(
         figura,
         "01_despacho_orden_merito",
+        "Figura 1. Despacho económico de los generadores "
+        "ordenados según su costo operativo."
     )
 
     plt.show()
@@ -245,6 +249,8 @@ def graficar_balance(topologia, despacho):
     guardar_grafico(
         figura,
         "02_balance_generacion_demanda",
+        "Figura 2. Comparación entre la potencia total generada "
+        "y la demanda total del sistema."
     )
 
     plt.show()
@@ -296,6 +302,8 @@ def graficar_perfil_voltaje(ids_nodos, voltajes):
     guardar_grafico(
         figura,
         "03_perfil_voltaje_nodal",
+        "Figura 3. Perfil de magnitud de voltaje de los nodos "
+        "de la red."
     )
 
     plt.show()
@@ -353,6 +361,8 @@ def graficar_flujos(flujos):
     guardar_grafico(
         figura,
         "04_flujo_potencia_lineas",
+        f"Figura 4. Flujos estimados de potencia activa "
+        f"en las {len(seleccion)} líneas con mayor flujo absoluto."
     )
 
     plt.show()
@@ -415,6 +425,8 @@ def graficar_utilizacion(flujos):
     guardar_grafico(
         figura,
         "05_utilizacion_lineas",
+        f"Figura 5. Porcentaje de utilización de las "
+        f"{len(seleccion)} líneas más exigidas de la red."
     )
 
     plt.show()
