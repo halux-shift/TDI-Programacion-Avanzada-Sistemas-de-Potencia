@@ -1,0 +1,5 @@
+# Requiere Python 3.8 o superior
+numpy>=1.17
+matplotlib>=3.4
+# Opcional: solo se usa en el benchmark para la prueba de Wilcoxon
+scipy>=1.5
