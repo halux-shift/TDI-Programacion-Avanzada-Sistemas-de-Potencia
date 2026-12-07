@@ -14,9 +14,13 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import scipy
+import os
+import platform
+import subprocess
 
 from Red_simulada import generar_red
-
+from main_hito3 import esperar_tecla
 
 # ---------------------------------------------------------
 # Configuración del benchmark
@@ -198,6 +202,24 @@ def calcular_estadisticas(resultados):
 
     return resumen
 
+def imprimir_crecimiento(resumen):
+    """
+    Imprime cuánto crece cada tiempo entre el menor y el mayor tamaño.
+    """
+    menor, mayor = min(TAMANOS_RED), max(TAMANOS_RED)
+    print(f"\nCrecimiento de {menor} a {mayor} nodos")
+
+    for nombre in OPERACIONES:
+        t = {
+            r["nodos"]: r["promedio_s"]
+            for r in resumen
+            if r["operacion"] == nombre
+        }
+        factor = t[mayor] / t[menor]
+        exponente = np.log(factor) / np.log(mayor / menor)
+        print(
+            f"{nombre}: x{factor:.2f}, exponente efectivo {exponente:.2f}"
+        )
 
 def guardar_csv(resultados, resumen):
     """Guarda las mediciones individuales y el resumen estadístico."""
@@ -353,7 +375,76 @@ def comparar_extremos(resultados):
             f"{operacion}: p-value = {prueba.pvalue:.6g}"
         )
 
+        print(
+            f"{operacion}: W = {prueba.statistic:.0f}, "
+            f"p-value = {prueba.pvalue:.6g}"
+        )
 
+# ---------------------------------------------------------
+# Datos del equipo que ejecuta el código
+# ---------------------------------------------------------
+def obtener_cpu_y_ram():
+    sistema = platform.system()
+    cpu = platform.processor() or "Desconocido"
+    ram_gb = "Desconocida"
+
+    try:
+        if sistema == "Windows":
+            # Modelo de CPU
+            cmd_cpu = 'powershell -Command "(Get-CimInstance Win32_Processor).Name"'
+            res_cpu = subprocess.check_output(cmd_cpu, shell=True, text=True).strip()
+            if res_cpu:
+                cpu = res_cpu
+
+            # Memoria RAM total en GB
+            cmd_ram = 'powershell -Command "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"'
+            res_ram = subprocess.check_output(cmd_ram, shell=True, text=True).strip()
+            if res_ram.isdigit():
+                ram_gb = f"{int(res_ram) / (1024**3):.1f} GB"
+
+        elif sistema == "Linux":
+            # Modelo de CPU desde /proc/cpuinfo
+            with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+                for linea in f:
+                    if "model name" in linea:
+                        cpu = linea.split(":", 1)[1].strip()
+                        break
+
+            # Memoria RAM total desde /proc/meminfo
+            with open("/proc/meminfo", "r", encoding="utf-8") as f:
+                for linea in f:
+                    if "MemTotal" in linea:
+                        kb = int(linea.split()[1])
+                        ram_gb = f"{kb / (1024**2):.1f} GB"
+                        break
+
+        elif sistema == "Darwin":  # macOS
+            res_cpu = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True).strip()
+            if res_cpu:
+                cpu = res_cpu
+
+            res_ram = subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True).strip()
+            if res_ram.isdigit():
+                ram_gb = f"{int(res_ram) / (1024**3):.1f} GB"
+
+    except Exception:
+        pass  # Si falla algún comando del sistema, mantiene los valores por defecto
+
+    return cpu, ram_gb
+
+def imprimir_equipo():
+    cpu, ram = obtener_cpu_y_ram()
+    print("======================================")
+    print("INFORMACIÓN DEL EQUIPO")
+    print("======================================")
+    print(f"Sistema Operativo : {platform.system()} {platform.release()} ({platform.machine()})")
+    print(f"Procesador        : {cpu}")
+    print(f"Memoria RAM       : {ram}")
+    print(f"Hilos lógicos     : {os.cpu_count()}")
+    print(f"Python            : {platform.python_version()}")
+    print(f"NumPy             : {np.__version__}")
+    print(f"SciPy             : {scipy.__version__}")
+    print("==============================\n")
 
 # ---------------------------------------------------------
 # Programa principal
@@ -361,17 +452,22 @@ def comparar_extremos(resultados):
 
 def main():
     """Ejecuta el benchmark y genera sus resultados."""
-    print("========================================")
-    print(" BENCHMARK - SISTEMA DE POTENCIA")
-    print("========================================")
+    imprimir_equipo()
+    esperar_tecla()
     print(f"Tamaños de red: {TAMANOS_RED}")
     print(f"Mediciones por tamaño: {MEDICIONES}")
     print(f"Semilla base: {SEMILLA}")
-
+    
     resultados = ejecutar_benchmark()
     resumen = calcular_estadisticas(resultados)
+    print()
+    print("-------------------------------------------------")
+    print("Factores de crecimiento y exponentes efectivos")
+    print("-------------------------------------------------")
+    imprimir_crecimiento(resumen)
 
     guardar_csv(resultados, resumen)
+    esperar_tecla()
     graficar_resultados(resumen)
     comparar_extremos(resultados)
 
