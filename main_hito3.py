@@ -67,7 +67,9 @@ def guardar_grafico(figura, nombre_archivo, caption):
         bbox_inches="tight"
     )
 
-def esperar_tecla(mensaje="Presiona cualquier tecla para generar los gráficos..."):
+def esperar_tecla(
+        mensaje="Presiona cualquier tecla para continuar..."
+    ):
     """
     Pausa la ejecución hasta que el usuario presione una tecla.
 
@@ -518,6 +520,8 @@ def main():
     print(f"Voltaje mínimo: {magnitudes.min():.6f} p.u.")
     print(f"Voltaje máximo: {magnitudes.max():.6f} p.u.")
     print(f"Voltaje promedio: {magnitudes.mean():.6f} p.u.")
+    idx_max = int(np.argmax(magnitudes))
+    print(f"Nodo de voltaje máximo: {ids_nodos[idx_max]}")
 
     # 5. Cálculo de flujos por línea
     flujos = sistema.calcular_flujos_lineas(
@@ -547,13 +551,31 @@ def main():
     print(f"Utilización máxima: {utilizaciones.max():.2f} %")
     print(f"Líneas sobrecargadas: {sobrecargas}")
 
+    ordenadas = sorted(
+        flujos.items(),
+        key=lambda e: e[1]["utilizacion_pct"],
+        reverse=True
+    )
+    print("\nLíneas más exigidas:")
+    for linea_id, info in ordenadas[:5]:
+        print(
+            f"  {linea_id}: flujo {info['flujo_mw']:.2f} MW, "
+            f"utilización {info['utilizacion_pct']:.2f} %"
+        )
+    print("Sobrecargadas:", [i for i, v in flujos.items() if v["sobrecargada"]])
+
     # 6. Indicadores adicionales
     print("\n--- Indicadores del sistema ---")
     print(
         f"Costo total de operación: "
         f"${despacho['costo_total']:,.2f}/h"
     )
-
+    costo_medio = despacho["costo_total"] / despacho["potencia_total_despachada"]
+    print(f"Costo medio: ${costo_medio:.2f}/MWh")
+    print(
+        f"Generadores en servicio: {len(despacho['generadores_despachados'])} "
+        f"de {topologia['cantidad_generadores']}"
+    )
     balance = (
         despacho["potencia_total_despachada"]
         - topologia["demanda_total"]
