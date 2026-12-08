@@ -30,8 +30,6 @@ Simulador de un sistema eléctrico de potencia escrito en Python, con programaci
 ├── ejecutar_benchmark.bat    # Ejecuta benchmark_hito3.py (Windows)
 ├── ejecutar_main.command     # Ejecuta main_hito3.py (Mac)
 ├── ejecutar_benchmark.command  # Ejecuta benchmark_hito3.py (Mac)
-├── ejecutar_main.command     # Ejecuta main_hito3.py (Mac)
-├── ejecutar_benchmark.command  # Ejecuta benchmark_hito3.py (Mac)
 ├── requirements.txt          # Dependencias
 ├── Dockerfile                # Imagen para ejecutar el simulador con Docker
 ├── .dockerignore             # Archivos excluidos de la imagen
@@ -89,22 +87,6 @@ Pasos:
 3. Haz doble clic en el script que quieras ejecutar. Se abre en la Terminal.
 
 Si macOS bloquea el archivo por no venir de un desarrollador identificado, haz clic derecho sobre él, elige **Abrir** y confirma. Solo es necesario la primera vez.
-
-### En Mac
-
-Haz doble clic desde el Finder en el archivo que quieras ejecutar, ubicado en la misma carpeta que los archivos `.py`. Se abre en una ventana de Terminal:
-
-- `ejecutar_main.command`: simulación completa y gráficos.
-- `ejecutar_benchmark.command`: benchmark de rendimiento (puede tardar unos minutos). Al terminar abre los gráficos y `resumen.csv`.
-
-Antes de usarlos por primera vez, en la Terminal y desde la carpeta del proyecto:
-
-```bash
-pip3 install -r requirements.txt
-chmod +x ejecutar_main.command ejecutar_benchmark.command
-```
-
-Si macOS bloquea la ejecución porque el archivo no viene de un desarrollador identificado, haz clic derecho sobre él, elige **Abrir** y confirma. Solo es necesario la primera vez. Se requiere Python 3 instalado (python.org).
 
 ### En cualquier sistema (terminal)
 
