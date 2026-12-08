@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+resultados_main/
+resultados_benchmark/
+.git/
+.vscode/
+*.pdf
