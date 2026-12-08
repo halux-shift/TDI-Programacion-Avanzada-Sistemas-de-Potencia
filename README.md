@@ -1,12 +1,13 @@
 # Simulador de Sistemas de Potencia
 
-Proyecto semestral del curso de Programación Avanzada, Departamento de Ingeniería Eléctrica, Universidad de Chile.
+Proyecto semestral de **EL4203 Programación Avanzada**, Departamento de Ingeniería Eléctrica, Universidad de Chile.
 
 - **Integrantes:** Danae Merillu R. y Belén Cortés F.
 - **Profesor:** Jonas Peñailillo P.
 - **Auxiliar:** Lucas Marshall R.
 
 ## Descripción
+
 Simulador de un sistema eléctrico de potencia escrito en Python, con programación orientada a objetos, estructuras de datos eficientes y procesamiento matricial con NumPy. Permite:
 
 1. **Despacho económico** por orden de mérito: pone en servicio a los generadores de menor a mayor costo operativo hasta cubrir la demanda.
@@ -23,22 +24,25 @@ Simulador de un sistema eléctrico de potencia escrito en Python, con programaci
 ├── elementos_red.py          # Clases ElementoRed, Generador, Carga y LineaTransmision
 ├── sistema_potencia.py       # Clase SistemaPotencia: despacho, Ybus, voltajes y flujos
 ├── Red_simulada.py           # Generador de redes sintéticas (generar_red)
-├── main_hito3.py             # Ejemplo de uso: simulación completa y gráficos principales
-├── benchmark_hito3.py        # Benchmark de rendimiento computacional con tamaños de red de [250, 500, 1000, 1500, 2000]
+├── main_hito3.py             # Ejemplo de uso: simulación completa y gráficos
+├── benchmark_hito3.py        # Benchmark de rendimiento computacional
 ├── ejecutar_main.bat         # Ejecuta main_hito3.py (Windows)
 ├── ejecutar_benchmark.bat    # Ejecuta benchmark_hito3.py (Windows)
-├── requirements.txt          # Dependencias necesarias para ejecutar el simulador
-└── README.md                 # Instrucciones del simulador
+├── requirements.txt          # Dependencias
+├── Dockerfile                # Imagen para ejecutar el simulador con Docker
+├── .dockerignore             # Archivos excluidos de la imagen
+├── .gitignore                # Archivos excluidos de Git
+└── README.md
 ```
 
 Al ejecutar los programas se crean dos carpetas con los resultados:
 
 - `resultados_main/`: cinco gráficos en PDF y PNG (despacho, balance, perfil de voltaje, flujos y utilización de líneas).
-- `resultados_benchmark/`: `mediciones.csv`, `resumen.csv` y un gráfico por operación en función del tiempo (adyacencia, conectividad, Ybus y voltajes) en PDF y PNG.
+- `resultados_benchmark/`: `mediciones.csv`, `resumen.csv` y un gráfico por operación (adyacencia, conectividad, Ybus y voltajes) en PDF y PNG.
 
 ## Requisitos e instalación
 
-- Python 3.8 o superior.
+- Python 3.8 o superior (no es necesario si se ejecuta con Docker, ver más abajo).
 - Bibliotecas: `numpy`, `matplotlib` y `scipy` (esta última es opcional: solo la usa el benchmark para la prueba de Wilcoxon).
 
 ```bash
@@ -55,7 +59,7 @@ pip install numpy matplotlib scipy
 
 ### En Windows
 
-Descargar todos los archivos `.py` y `.bat`. Hacer doble clic en el archivo `.bat` que quieras ejecutar, ubicado en la misma carpeta que los demás:
+Haz doble clic en el archivo que quieras ejecutar, ubicado en la misma carpeta que los archivos `.py`:
 
 - `ejecutar_main.bat`: simulación completa y gráficos.
 - `ejecutar_benchmark.bat`: benchmark de rendimiento (puede tardar unos minutos).
@@ -72,6 +76,35 @@ python benchmark_hito3.py
 En Mac y Linux, usa `python3` en lugar de `python` si es necesario.
 
 Los gráficos de `main_hito3.py` se muestran uno a uno: cierra cada ventana para que aparezca el siguiente.
+
+### Con Docker
+
+Permite ejecutar el simulador sin instalar Python ni las dependencias. Solo requiere [Docker Desktop](https://www.docker.com/products/docker-desktop/) (o Docker Engine en Linux) en funcionamiento.
+
+**1. Construir la imagen** (una sola vez, desde la carpeta del proyecto):
+
+```bash
+docker build -t simulador-sep .
+```
+
+**2. Ejecutar la simulación.** Los resultados se muestran en la consola y los gráficos quedan en la carpeta `resultados_main` del computador:
+
+| Consola | Comando |
+|---|---|
+| Windows (CMD) | `docker run --rm -v "%cd%\resultados_main:/app/resultados_main" simulador-sep` |
+| Windows (PowerShell) | `docker run --rm -v "${PWD}/resultados_main:/app/resultados_main" simulador-sep` |
+| Mac / Linux | `docker run --rm -v "$(pwd)/resultados_main:/app/resultados_main" simulador-sep` |
+
+**3. Ejecutar el benchmark** (ejemplo para CMD; cambia el montaje de la carpeta según la tabla anterior):
+
+```bash
+docker run --rm -v "%cd%\resultados_benchmark:/app/resultados_benchmark" simulador-sep python benchmark_hito3.py
+```
+
+Notas:
+
+- Dentro del contenedor no se abren ventanas: los gráficos solo se guardan como archivos (PDF y PNG).
+- Los tiempos del benchmark dentro de Docker no son comparables con los medidos directamente en el equipo, porque el contenedor corre sobre una máquina virtual. Para mediciones de rendimiento, ejecuta el benchmark sin Docker.
 
 ### Parámetros
 
